@@ -1,35 +1,58 @@
+process.env.NODE_ENV = 'test';
+
+var mongoose = require('mongoose');
 var Bicicleta = require('../../models/bicicleta');
 var request = require('request');
 var server = require('../../bin/www');
 
+var base_url = 'http://localhost:3000/api/bicicletas';
 
 describe('Bicicleta API', () => {
-    describe('GET BICICLETAS /', () => {
-        it('Status 200', () => {
-            expect(Bicicleta.allBicis.length).toBe(0);
-
-            var a = new Bicicleta(1, 'negro', 'urbana', [-34.6012424, -58.3861497]);
-            Bicicleta.add(a);
-
-            request.get('http://localhost:5000/api/bicicletas', function(error, response, body) {
-                expect(response.statusCode).toBe(200);
-            });
-        });
+    beforeAll(async function() {
+        var mongoDB = 'mongodb://localhost/testdb';
+        await mongoose.connect(mongoDB);
+        console.log('We are connected to test database!');
     });
-});
 
-describe('POST BICICLETAS /create', () => {
-        it('STATUS 200', (done) => {
-            var headers = {'content-type' : 'application/json'};
-            var aBici = '{ "id": 10, "color": "rojo", "modelo": "urbana", "lat": -34, "lng": -54 }';
-            request.post({
-                headers: headers,
-                url:     'http://localhost:5000/api/bicicletas/create',
-                body:    aBici
-            }, function(error, response, body) {
+    afterEach(async function() {
+        await Bicicleta.deleteMany({});
+    });
+
+    afterAll(async function() {
+        await mongoose.connection.close();
+        server.close();
+    });
+
+    describe('GET BICICLETAS /', () => {
+        it('Status 200', (done) => {
+            request.get(base_url, function(error, response, body) {
+                expect(error).toBeNull();
+                var result = JSON.parse(body);
                 expect(response.statusCode).toBe(200);
-                expect(Bicicleta.findById(10).color).toBe("rojo");
+                expect(result.bicicletas.length).toBe(0);
                 done();
             });
         });
     });
+
+    describe('POST BICICLETAS /create', () => {
+        it('STATUS 200', (done) => {
+            var headers = { 'content-type': 'application/json' };
+            var aBici = '{ "code": 10, "color": "rojo", "modelo": "urbana", "lat": -34, "lng": -54 }';
+
+            request.post({
+                headers: headers,
+                url: base_url + '/create',
+                body: aBici
+            }, function(error, response, body) {
+                expect(error).toBeNull();
+                expect(response.statusCode).toBe(200);
+                var bici = JSON.parse(body).bicicleta;
+                expect(bici.color).toBe('rojo');
+                expect(bici.ubicacion[0]).toBe(-34);
+                expect(bici.ubicacion[1]).toBe(-54);
+                done();
+            });
+        });
+    });
+});
