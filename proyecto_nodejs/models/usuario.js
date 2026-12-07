@@ -1,17 +1,15 @@
 var mongoose = require('mongoose');
 var Reserva = require('./reserva');
+const uniqueValidator = require('mongoose-unique-validator');
 var Schema = mongoose.Schema;
 const bcrypt = require('bcrypt');
 const saltRounds = 10;
 
-
-//validador de regex
 const validateEmail = function(email) {
     const re = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/;
     return re.test(email);
 };
 
-//validacion de usuarios
 var usuarioSchema = new Schema({
     nombre: {
         type: String,
@@ -23,6 +21,7 @@ var usuarioSchema = new Schema({
         trim: true,
         required: [true, 'El email es obligatorio'],
         lowercase: true,
+        unique: true,
         validate: [validateEmail, 'Por favor, ingrese un email válido'],
         match: [/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/]
     },
@@ -38,7 +37,8 @@ var usuarioSchema = new Schema({
     }
 });
 
-//funcion para token
+usuarioSchema.plugin(uniqueValidator, { message: 'El {PATH} ya existe con otro usuario.' });
+
 usuarioSchema.pre('save', function(next) {
     if (this.isModified('password')) {
         this.password = bcrypt.hashSync(this.password, saltRounds);
@@ -48,7 +48,7 @@ usuarioSchema.pre('save', function(next) {
 
 usuarioSchema.methods.validPassword = function(password) {
     return bcrypt.compareSync(password, this.password);
-};s
+};
 
 usuarioSchema.methods.reservar = function(biciId, desde, hasta) {
     var reserva = new Reserva({
