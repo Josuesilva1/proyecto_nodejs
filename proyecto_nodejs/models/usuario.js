@@ -1,5 +1,8 @@
 var mongoose = require('mongoose');
 var Reserva = require('./reserva');
+const crypto = require('crypto');
+const Token = require('./token');
+const mailer = require('../mailer/mailer');
 const uniqueValidator = require('mongoose-unique-validator');
 var Schema = mongoose.Schema;
 const bcrypt = require('bcrypt');
@@ -59,6 +62,30 @@ usuarioSchema.methods.reservar = function(biciId, desde, hasta) {
     });
     console.log(reserva);
     return reserva.save();
+};
+
+usuarioSchema.methods.enviar_email_bienvenida = function(cb) {
+    const token = new Token({
+        _userId: this._id,
+        token: crypto.randomBytes(16).toString('hex')
+    });
+    const email_destination = this.email;
+
+    token.save(function(err) {
+        if (err) { return console.log(err.message); }
+
+        const mailOptions = {
+            from: 'no-reply@redbicicletas.com',
+            to: email_destination,
+            subject: 'Verificación de cuenta',
+            text: 'Hola,\n\nPor favor, para verificar su cuenta haga clic en este link: \nhttp://localhost:3000/token/confirmation/' + token.token + '\n'
+        };
+
+        mailer.sendMail(mailOptions, function(err) {
+            if (err) { return console.log(err.message); }
+            console.log('Se ha enviado un email de bienvenida a: ' + email_destination + '.');
+        });
+    });
 };
 
 module.exports = mongoose.model('Usuario', usuarioSchema);
