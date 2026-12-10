@@ -77,9 +77,9 @@ app.get('/forgotPassword', function(req, res) {
   res.render('session/forgotPassword');
 });
 
-app.post('/forgotPassword', function(req, res) {
+app.post('/forgotPassword', function(req, res, next) {
   Usuario.findOne({ email: req.body.email }, function(err, usuario) {
-    if (!usuario) return res.render('session/forgotPassword', { info: { message: 'No existe el email para un usuario existente.' } });
+    if (!usuario) return res.render('session/forgotPassword', { info: { message: 'No existe el corrreo para un usuario existente.' } });
 
     usuario.resetPassword(function(err) {
       if (err) return next(err);
@@ -119,12 +119,12 @@ app.post('/resetPassword', function(req, res) {
 });
 
 app.use('/', indexRouter);
-app.use('/usuarios', usuariosRouter);
-app.use('/bicicletas', bicicletasRouter);
+app.use('/usuarios', loggedIn, usuariosRouter);
+app.use('/bicicletas', loggedIn, bicicletasRouter);
 app.use('/api/bicicletas', bicicletasAPIRouter);
 app.use('/token', tokenRouter);
-
 // catch 404 and forward to error handler
+
 app.use(function(req, res, next) {
   next(createError(404));
 });
@@ -140,4 +140,12 @@ app.use(function(err, req, res, next) {
   res.render('error');
 });
 
+function loggedIn(req, res, next) {
+  if (req.user) {
+    next();
+  } else {
+    console.log('Usuario sin loguearse');
+    res.redirect('/login');
+  }
+}
 module.exports = app;
