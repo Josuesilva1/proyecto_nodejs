@@ -10,7 +10,21 @@ var bicicletasRouter = require('./routes/bicicletas');
 var bicicletasAPIRouter = require('./routes/api/bicicletasApi');
 var tokenRouter = require('./routes/token');
 
+const passport = require('./config/passport');
+// ayuda a temas de autenticacion
+const session = require('express-session');
+
+const store = new session.MemoryStore;
+// queda en la memoria del servidor, si el server se resetea se pierden los usuarios
+
 var app = express();
+app.use(session({
+    cookie: { maxAge: 240 * 60 * 60 * 1000 },
+    store: store,
+    saveUninitialized: true,
+    resave: 'true',
+    secret: 'red_bicis_!!!***!"-!"-!"-!"-!"-!"-123123'
+}));
 
 var mongoose = require('mongoose');
 
@@ -30,6 +44,8 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use(passport.initialize());
+app.use(passport.session());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
