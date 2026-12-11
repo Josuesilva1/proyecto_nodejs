@@ -1,0 +1,125 @@
+================================================================================
+ÍNDICE DE COMANDOS UTILIZADOS: NODE.JS, EXPRESS (PUG), SSH Y GIT/GITHUB
+================================================================================
+
+1. VERIFICACIÓN DEL ENTORNO Y GENERACIÓN DE EXPRESS
+--------------------------------------------------------------------------------
+* node --version
+  Definición: Muestra la versión instalada de Node.js en el sistema.
+
+* npm --version
+  Definición: Muestra la versión instalada del gestor de paquetes de Node (npm).
+
+* npm list -g express / npm list express
+  Definición: Comprueba si la librería Express está instalada de forma global (-g)
+  o localmente en el proyecto actual, mostrando su número de versión.
+
+* express --view=pug proyecto_nodejs
+  Definición: Utiliza express-generator para crear la estructura completa de un
+  proyecto web llamado "proyecto_nodejs" configurado con el motor de plantillas Pug.
+
+* cd proyecto_nodejs
+  Definición: Cambia el directorio actual de la terminal para entrar a la carpeta
+  del proyecto generado.
+
+* npm install
+  Definición: Lee el archivo package.json del proyecto y descarga todas las
+  dependencias necesarias dentro de la carpeta node_modules/.
+
+* npm start
+  Definición: Ejecuta el script de inicio definido en package.json (node ./bin/www)
+  para levantar el servidor web local en http://localhost:3000.
+
+* code .
+  Definición: Abre la carpeta actual directamente en Visual Studio Code.
+
+
+2. CONFIGURACIÓN DE LLAVE SSH PARA GITHUB (SIN TOKENS)
+--------------------------------------------------------------------------------
+* ssh-keygen -t ed25519 -C "tu_correo@ejemplo.com"
+  Definición: Genera un par de llaves criptográficas (pública y privada) con el
+  algoritmo Ed25519 para autenticar tu computadora con GitHub de forma segura.
+
+* eval "$(ssh-agent -s)"
+  Definición: Inicia el agente SSH en segundo plano dentro de Git Bash para
+  administrar las llaves privadas.
+
+* ssh-add ~/.ssh/id_ed25519
+  Definición: Registra tu llave privada recién creada dentro del agente SSH activo.
+
+* clip < ~/.ssh/id_ed25519.pub
+  Definición: Copia el contenido de tu llave pública directamente al portapapeles
+  de Windows para pegarla en la configuración de GitHub.
+
+* ssh -T git@github.com
+  Definición: Prueba la conexión SSH contra GitHub para verificar que tu llave fue
+  reconocida correctamente.
+
+
+3. INICIALIZACIÓN DE GIT Y CONTROL DE ARCHIVOS IGNORADOS (.gitignore)
+--------------------------------------------------------------------------------
+* git init
+  Definición: Inicializa un repositorio local de Git vacío en la carpeta actual,
+  creando la carpeta oculta .git/.
+
+* printf "node_modules/\n.env\n*.log\n" > .gitignore
+  Definición: Crea o sobrescribe el archivo .gitignore con las reglas para que
+  Git ignore carpetas pesadas (node_modules/), variables de entorno (.env) y logs.
+
+* cat .gitignore
+  Definición: Muestra en la pantalla de la terminal el contenido del archivo
+  .gitignore para verificar sus reglas.
+
+* git check-ignore -v node_modules
+  Definición: Verifica qué regla exacta de .gitignore está bloqueando la carpeta
+  node_modules para confirmar que no se subirá al repositorio.
+
+* rm proyecto_nodejs/.gitignore
+  Definición: Elimina un archivo específico (en este caso, un .gitignore duplicado).
+
+* git reset
+  Definición: Saca todos los archivos del área de preparación (staging) sin borrar
+  ni modificar tus archivos locales en el disco.
+
+
+4. CONEXIÓN CON GITHUB Y SUBIDA DE CAMBIOS
+--------------------------------------------------------------------------------
+* git branch -M main
+  Definición: Renombra la rama local actual a "main" para que coincida con la rama
+  principal estándar de GitHub.
+
+* git remote add origin <URL>
+  Definición: Vincula tu repositorio local con el repositorio remoto en GitHub
+  bajo el alias "origin".
+
+* git remote set-url origin git@github.com:Josuesilva1/proyecto_nodejs.git
+  Definición: Actualiza la dirección del repositorio remoto "origin" para usar el
+  protocolo SSH en lugar de HTTPS.
+
+* git remote -v
+  Definición: Muestra las URLs remotas configuradas actualmente para descarga
+  (fetch) y subida (push).
+
+* git pull origin main --allow-unrelated-histories
+  Definición: Descarga y fusiona los cambios de la rama remota "main" (como el
+  README inicial) con tu historial local cuando ambos se crearon por separado.
+
+* git status
+  Definición: Muestra el estado actual del repositorio: archivos modificados,
+  eliminados, sin rastrear y listos para commit.
+
+* git add -n .
+  Definición: Realiza un simulacro (--dry-run) de qué archivos se agregarían al
+  commit sin confirmar nada todavía.
+
+* git add .
+  Definición: Prepara todos los cambios válidos del directorio actual para ser
+  incluidos en el siguiente commit.
+
+* git commit -m "Mensaje descriptivo"
+  Definición: Guarda una instantánea permanente de los cambios preparados en el
+  historial local de Git.
+
+* git push -u origin main
+  Definición: Sube tus commits locales a la rama "main" en GitHub y deja ambas
+  ramas vinculadas para futuros "git push" directos.
