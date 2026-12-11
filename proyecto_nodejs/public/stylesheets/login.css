@@ -1,8 +1,10 @@
 body#LoginForm {
-    background-image: url("https://hdwallsource.com/img/2014/9/blur-26347-27038-hd-wallpapers.jpg");
+    background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url("../images/image1.png");
     background-repeat: no-repeat;
-    background-position: center;
+    background-position: center center;
     background-size: cover;
+    background-attachment: fixed;
+    min-height: 100vh;
     padding: 10px;
 }
 
