@@ -8,11 +8,13 @@ var indexRouter = require('./routes/index');
 var usuariosRouter = require('./routes/users');
 var bicicletasRouter = require('./routes/bicicletas');
 var bicicletasAPIRouter = require('./routes/api/bicicletasApi');
+var authAPIRouter = require('./routes/api/auth');
 var tokenRouter = require('./routes/token');
 
 const passport = require('./config/passport');
 // ayuda a temas de autenticacion
 const session = require('express-session');
+const jwt = require('jsonwebtoken');
 
 const store = new session.MemoryStore;
 // queda en la memoria del servidor, si el server se resetea se pierden los usuarios
@@ -21,6 +23,9 @@ const Usuario = require('./models/usuario');
 const Token = require('./models/token');
 
 var app = express();
+
+app.set('secretKey', 'jwt_pwd_!!223344');
+
 app.use(session({
     cookie: { maxAge: 240 * 60 * 60 * 1000 },
     store: store,
@@ -79,7 +84,7 @@ app.get('/forgotPassword', function(req, res) {
 
 app.post('/forgotPassword', function(req, res, next) {
   Usuario.findOne({ email: req.body.email }, function(err, usuario) {
-    if (!usuario) return res.render('session/forgotPassword', { info: { message: 'No existe el corrreo para un usuario existente.' } });
+    if (!usuario) return res.render('session/forgotPassword', { info: { message: 'No existe el correo para un usuario existente.' } });
 
     usuario.resetPassword(function(err) {
       if (err) return next(err);
@@ -121,10 +126,11 @@ app.post('/resetPassword', function(req, res) {
 app.use('/', indexRouter);
 app.use('/usuarios', loggedIn, usuariosRouter);
 app.use('/bicicletas', loggedIn, bicicletasRouter);
-app.use('/api/bicicletas', bicicletasAPIRouter);
+app.use('/api/auth', authAPIRouter);
+app.use('/api/bicicletas', validarUsuario, bicicletasAPIRouter);
 app.use('/token', tokenRouter);
-// catch 404 and forward to error handler
 
+// catch 404 and forward to error handler
 app.use(function(req, res, next) {
   next(createError(404));
 });
@@ -148,4 +154,17 @@ function loggedIn(req, res, next) {
     res.redirect('/login');
   }
 }
+
+function validarUsuario(req, res, next) {
+  jwt.verify(req.headers['access-token'], req.app.get('secretKey'), function(err, decoded) {
+    if (err) {
+      res.json({ status: "error", message: err.message, data: null });
+    } else {
+      req.body.userId = decoded.id;
+      console.log('jwt verify: ' + decoded);
+      next();
+    }
+  });
+}
+
 module.exports = app;
